@@ -10,13 +10,10 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(
-        name = "tenants",
-        indexes = {
-                @Index(name = "idx_tenants_slug", columnList = "slug", unique = true),
-                @Index(name = "idx_tenants_status", columnList = "status")
-        }
-)
+@Table(name = "tenants", indexes = {
+        @Index(name = "idx_tenants_slug", columnList = "slug", unique = true),
+        @Index(name = "idx_tenants_status", columnList = "status")
+})
 @Getter
 @Setter
 @NoArgsConstructor
@@ -55,7 +52,7 @@ public class Tenant extends BaseEntity {
 
     @Column(name = "currency", nullable = false, length = 10)
     @Builder.Default
-    private String currency = "USD";
+    private String currency = "BDT";
 
     @OneToMany(mappedBy = "tenant", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
