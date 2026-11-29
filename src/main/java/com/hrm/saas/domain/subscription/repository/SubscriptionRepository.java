@@ -17,13 +17,16 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, UUID
 
     Optional<Subscription> findFirstByTenantIdAndStatusInOrderByCreatedAtDesc(UUID tenantId, List<SubscriptionStatus> statuses);
 
-    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.plan p LEFT JOIN FETCH p.features WHERE s.tenant.id = :tenantId AND s.status IN :statuses ORDER BY s.createdAt DESC")
-    List<Subscription> findByTenantIdAndStatusInWithPlanAndFeatures(@Param("tenantId") UUID tenantId, @Param("statuses") List<SubscriptionStatus> statuses);
+    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.plan p LEFT JOIN FETCH p.features WHERE s.tenant.id = :tenantId AND s.status IN (com.hrm.saas.domain.subscription.enums.SubscriptionStatus.ACTIVE, com.hrm.saas.domain.subscription.enums.SubscriptionStatus.TRIALING) ORDER BY s.createdAt DESC")
+    List<Subscription> findActiveOrTrialingListByTenantId(@Param("tenantId") UUID tenantId);
 
     default Optional<Subscription> findActiveOrTrialingByTenantId(UUID tenantId) {
-        List<Subscription> subs = findByTenantIdAndStatusInWithPlanAndFeatures(tenantId, List.of(SubscriptionStatus.ACTIVE, SubscriptionStatus.TRIALING));
-        return subs.isEmpty() ? Optional.empty() : Optional.of(subs.get(0));
+        List<Subscription> list = findActiveOrTrialingListByTenantId(tenantId);
+        return list.isEmpty() ? Optional.empty() : Optional.of(list.get(0));
     }
+
+    @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.plan p LEFT JOIN FETCH p.features WHERE s.tenant.id = :tenantId AND s.status = com.hrm.saas.domain.subscription.enums.SubscriptionStatus.SUSPENDED ORDER BY s.createdAt DESC")
+    List<Subscription> findSuspendedListByTenantId(@Param("tenantId") UUID tenantId);
 
     @Query("SELECT s FROM Subscription s LEFT JOIN FETCH s.plan p LEFT JOIN FETCH p.features WHERE s.id = :id")
     Optional<Subscription> findByIdWithPlanAndFeatures(@Param("id") UUID id);

@@ -27,6 +27,7 @@ import com.hrm.saas.domain.tenant.dto.response.TenantResponse;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import com.hrm.saas.domain.tenant.enums.TenantStatus;
 import com.hrm.saas.domain.tenant.repository.TenantRepository;
+import com.hrm.saas.domain.subscription.service.SubscriptionService;
 import com.hrm.saas.domain.tenant.service.TenantService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
     private final JwtTokenProvider jwtTokenProvider;
     private final JwtProperties jwtProperties;
     private final PermissionCatalogSeeder permissionCatalogSeeder;
+    private final SubscriptionService subscriptionService;
 
     @Override
     @Transactional
@@ -112,6 +114,9 @@ public class AuthServiceImpl implements AuthService {
             activeMembership = membershipRepository.save(membership);
             log.info("Assigned user '{}' as OWNER with TENANT_ADMIN role in tenant '{}'", savedUser.getId(),
                     tenant.getId());
+
+            // Initialize default subscription for newly registered tenant
+            subscriptionService.initializeDefaultSubscriptionForTenant(tenant);
         }
 
         // Issue initial refresh token and access token
