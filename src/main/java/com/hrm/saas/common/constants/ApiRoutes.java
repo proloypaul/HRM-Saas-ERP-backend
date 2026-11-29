@@ -87,4 +87,23 @@ public final class ApiRoutes {
 
         public static final String ME_PERMISSIONS = Auth.BASE + "/me/permissions";
     }
+
+    /**
+     * Subscription & Feature Management endpoints
+     */
+    public static final class Subscription {
+        private Subscription() {}
+
+        public static final String PLANS = V1 + "/plans";
+        public static final String PLAN_BY_ID = "/{id}";
+        public static final String PLAN_BY_CODE = "/code/{code}";
+
+        public static final String PLATFORM_SUBSCRIPTIONS = Platform.BASE + "/subscriptions";
+        public static final String TENANT_SUBSCRIPTION = V1 + "/subscription";
+        public static final String CHANGE_PLAN = "/change-plan";
+        public static final String CANCEL = "/cancel";
+        public static final String INVOICES = "/invoices";
+        public static final String USAGES = "/usages";
+        public static final String ENTITLEMENTS = "/entitlements";
+    }
 }
