@@ -29,6 +29,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final JwtTokenProvider jwtTokenProvider;
+    private final com.hrm.saas.common.util.CookieUtils cookieUtils;
 
     @Override
     protected void doFilterInternal(
@@ -46,6 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String slug = jwtTokenProvider.getTenantSlug(claims);
                 Boolean isOwner = jwtTokenProvider.getIsOwner(claims);
                 java.util.List<String> roles = jwtTokenProvider.getRoles(claims);
+                java.util.List<String> authorities = jwtTokenProvider.getAuthorities(claims);
                 TokenType tokenType = jwtTokenProvider.getTokenType(claims);
 
                 UserPrincipal principal = UserPrincipal.builder()
@@ -54,6 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         .tenantId(tenantId)
                         .isOwner(isOwner)
                         .roles(roles)
+                        .permissions(authorities)
                         .tokenType(tokenType)
                         .build();
 
@@ -82,10 +85,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return bearerToken.substring(BEARER_PREFIX.length());
         }
 
-        // 2. Fallback to HttpOnly Access Token Cookie
+        // 2. Separate Cookies Resolution
         if (request.getCookies() != null) {
+            String uri = request.getRequestURI();
+            boolean isPlatformEndpoint = uri.startsWith("/api/v1/platform");
+
+            if (isPlatformEndpoint) {
+                // Look for dedicated platform access token cookie
+                for (jakarta.servlet.http.Cookie cookie : request.getCookies()) {
+                    if (cookieUtils.getPlatformAccessCookieName().equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
+                        return cookie.getValue();
+                    }
+                }
+            }
+
+            // Tenant Access Token Cookie
             for (jakarta.servlet.http.Cookie cookie : request.getCookies()) {
-                if ("hrm_access_token".equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
+                if (cookieUtils.getAccessTokenCookieName().equals(cookie.getName()) && StringUtils.hasText(cookie.getValue())) {
                     return cookie.getValue();
                 }
             }

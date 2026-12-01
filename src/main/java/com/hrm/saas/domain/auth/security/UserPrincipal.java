@@ -25,16 +25,24 @@ public class UserPrincipal implements UserDetails {
     private final Boolean isOwner;
     @Builder.Default
     private final List<String> roles = Collections.emptyList();
+    @Builder.Default
+    private final List<String> permissions = Collections.emptyList();
     private final TokenType tokenType;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<GrantedAuthority> authorities = new java.util.ArrayList<>();
         if (roles != null && !roles.isEmpty()) {
-            return roles.stream()
-                    .map(r -> new SimpleGrantedAuthority("ROLE_" + r))
-                    .collect(Collectors.toList());
+            for (String r : roles) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + r));
+            }
         }
-        return Collections.emptyList();
+        if (permissions != null && !permissions.isEmpty()) {
+            for (String p : permissions) {
+                authorities.add(new SimpleGrantedAuthority(p));
+            }
+        }
+        return authorities;
     }
 
     @Override

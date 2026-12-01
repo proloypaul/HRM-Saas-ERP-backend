@@ -32,7 +32,7 @@ public class PlanController {
         return ResponseEntity.ok(ApiResponse.success(plans));
     }
 
-    @GetMapping(ApiRoutes.Subscription.PLANS)
+    @GetMapping(ApiRoutes.Platform.Plans.BASE)
     @Operation(summary = "Get all active subscription plans (Platform Admin)")
     @PreAuthorize("hasRole('SUPER_ADMIN') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<List<PlanResponse>>> getAllPlans() {
@@ -40,7 +40,7 @@ public class PlanController {
         return ResponseEntity.ok(ApiResponse.success(plans));
     }
 
-    @GetMapping(ApiRoutes.Subscription.PLANS + ApiRoutes.Subscription.PLAN_BY_ID)
+    @GetMapping(ApiRoutes.Platform.Plans.BASE + ApiRoutes.Platform.Plans.BY_ID)
     @Operation(summary = "Get subscription plan details by ID")
     @PreAuthorize("hasRole('SUPER_ADMIN') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<PlanResponse>> getPlanById(@PathVariable UUID id) {
@@ -55,7 +55,7 @@ public class PlanController {
         return ResponseEntity.ok(ApiResponse.success(plan));
     }
 
-    @PostMapping(ApiRoutes.Subscription.PLANS)
+    @PostMapping(ApiRoutes.Platform.Plans.BASE)
     @Operation(summary = "Create a new subscription plan (Platform Admin)")
     @PreAuthorize("hasRole('SUPER_ADMIN') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<PlanResponse>> createPlan(@Valid @RequestBody CreatePlanRequest request) {
@@ -64,18 +64,17 @@ public class PlanController {
                 .body(ApiResponse.success(plan, "Subscription plan created successfully"));
     }
 
-    @PutMapping(ApiRoutes.Subscription.PLANS + ApiRoutes.Subscription.PLAN_BY_ID)
+    @PutMapping(ApiRoutes.Platform.Plans.BASE + ApiRoutes.Platform.Plans.BY_ID)
     @Operation(summary = "Update an existing subscription plan (Platform Admin)")
     @PreAuthorize("hasRole('SUPER_ADMIN') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<PlanResponse>> updatePlan(
             @PathVariable UUID id,
-            @Valid @RequestBody UpdatePlanRequest request
-    ) {
+            @Valid @RequestBody UpdatePlanRequest request) {
         PlanResponse plan = planService.updatePlan(id, request);
         return ResponseEntity.ok(ApiResponse.success(plan, "Subscription plan updated successfully"));
     }
 
-    @DeleteMapping(ApiRoutes.Subscription.PLANS + ApiRoutes.Subscription.PLAN_BY_ID)
+    @DeleteMapping(ApiRoutes.Platform.Plans.BASE + ApiRoutes.Platform.Plans.BY_ID)
     @Operation(summary = "Deactivate a subscription plan (Platform Admin)")
     @PreAuthorize("hasRole('SUPER_ADMIN') or hasRole('PLATFORM_ADMIN')")
     public ResponseEntity<ApiResponse<Void>> deactivatePlan(@PathVariable UUID id) {
