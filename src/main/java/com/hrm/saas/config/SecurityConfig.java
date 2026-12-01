@@ -34,7 +34,10 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
             ApiRoutes.System.BASE + "/**",
-            ApiRoutes.Platform.BASE + "/**",
+            ApiRoutes.Platform.BASE + "/auth/login",
+            ApiRoutes.Platform.BASE + "/auth/refresh",
+            ApiRoutes.Platform.BASE + "/auth/logout",
+            ApiRoutes.Subscription.PLANS + "/public",
             ApiRoutes.Auth.BASE + "/register",
             ApiRoutes.Auth.BASE + "/login",
             ApiRoutes.Auth.BASE + "/refresh",
@@ -61,10 +64,12 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(ApiRoutes.Platform.BASE + "/**").hasAnyRole("SUPER_ADMIN", "PLATFORM_ADMIN")
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();
     }
+    
 
     @Bean
     public PasswordEncoder passwordEncoder() {

@@ -61,6 +61,16 @@ app:
       path: ${COOKIE_PATH:/api/v1}
       refresh-path: ${COOKIE_REFRESH_PATH:/api/v1/auth}
       max-age: ${COOKIE_MAX_AGE:7d}
+    platform-cookie:
+      name: ${PLATFORM_COOKIE_NAME:hrm_platform_refresh_token}
+      access-cookie-name: ${PLATFORM_ACCESS_COOKIE_NAME:hrm_platform_access_token}
+      http-only: ${PLATFORM_COOKIE_HTTP_ONLY:true}
+      secure: ${PLATFORM_COOKIE_SECURE:false}
+      same-site: ${PLATFORM_COOKIE_SAME_SITE:Lax}
+      domain: ${PLATFORM_COOKIE_DOMAIN:}
+      path: ${PLATFORM_COOKIE_PATH:/api/v1/platform}
+      refresh-path: ${PLATFORM_COOKIE_REFRESH_PATH:/api/v1/platform/auth}
+      max-age: ${PLATFORM_COOKIE_MAX_AGE:7d}
   cache:
     redis:
       enabled: ${REDIS_CACHE_ENABLED:true}
@@ -72,6 +82,11 @@ app:
     base-domain: ${BASE_DOMAIN:localhost}
     allow-localhost-subdomains: ${ALLOW_LOCALHOST_SUBDOMAINS:true}
     platform-subdomain: ${PLATFORM_SUBDOMAIN:platform}
+  platform:
+    root-email: ${PLATFORM_ROOT_EMAIL:superadmin@hrmsaas.com}
+    root-password: ${PLATFORM_ROOT_PASSWORD:SuperAdmin@2026!}
+    root-first-name: ${PLATFORM_ROOT_FIRST_NAME:Root}
+    root-last-name: ${PLATFORM_ROOT_LAST_NAME:SuperAdmin}
 
 # Actuator & Observability
 management:

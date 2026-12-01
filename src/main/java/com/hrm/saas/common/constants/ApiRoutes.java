@@ -52,6 +52,19 @@ public final class ApiRoutes {
 
         public static final String BASE = V1 + "/platform";
 
+        public static final class Auth {
+            private Auth() {}
+
+            public static final String BASE = Platform.BASE + "/auth";
+            public static final String LOGIN = "/login";
+            public static final String REFRESH = "/refresh";
+            public static final String LOGOUT = "/logout";
+            public static final String ME = "/me";
+            public static final String REGISTER_ADMIN = "/register-admin";
+            public static final String ADMINS = "/admins";
+            public static final String ADMIN_STATUS = "/admins/{id}/status";
+        }
+
         public static final class Tenants {
             private Tenants() {}
 

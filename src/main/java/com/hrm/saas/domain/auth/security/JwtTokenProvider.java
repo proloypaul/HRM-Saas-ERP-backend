@@ -84,6 +84,31 @@ public class JwtTokenProvider {
     }
 
     /**
+     * Generates a Platform-Scoped access token (used exclusively for SaaS Platform Administrators).
+     * tid is strictly null, isOwner is false, and authorities contain platform.* permissions.
+     */
+    public String generatePlatformScopedToken(UUID userId, String email, java.util.List<String> roles,
+            java.util.Collection<String> authorities) {
+        Instant now = Instant.now();
+        Instant expiry = now.plus(jwtProperties.getAccessTokenExpiration());
+
+        return Jwts.builder()
+                .subject(userId.toString())
+                .claim("email", email)
+                .claim("tid", null)
+                .claim("isOwner", false)
+                .claim("roles", roles != null ? roles : java.util.Collections.emptyList())
+                .claim("authorities", authorities != null ? authorities : java.util.Collections.emptyList())
+                .claim("tokenType", TokenType.PLATFORM_SCOPED.name())
+                .issuer(jwtProperties.getIssuer())
+                .issuedAt(Date.from(now))
+                .expiration(Date.from(expiry))
+                .id(UUID.randomUUID().toString())
+                .signWith(secretKey)
+                .compact();
+    }
+
+    /**
      * Validates JWT token signature and expiration.
      */
     public boolean validateToken(String token) {
@@ -154,6 +179,15 @@ public class JwtTokenProvider {
     public java.util.List<String> getRoles(Claims claims) {
         Object rolesObj = claims.get("roles");
         if (rolesObj instanceof java.util.List<?> list) {
+            return list.stream().map(Object::toString).toList();
+        }
+        return java.util.Collections.emptyList();
+    }
+
+    @SuppressWarnings("unchecked")
+    public java.util.List<String> getAuthorities(Claims claims) {
+        Object authObj = claims.get("authorities");
+        if (authObj instanceof java.util.List<?> list) {
             return list.stream().map(Object::toString).toList();
         }
         return java.util.Collections.emptyList();
