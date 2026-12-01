@@ -65,6 +65,13 @@ public final class ApiRoutes {
             public static final String ADMIN_STATUS = "/admins/{id}/status";
         }
 
+        public static final class Plans {
+            private Plans() {}
+
+            public static final String BASE = Platform.BASE + "/plans";
+            public static final String BY_ID = "/{id}";
+        }
+
         public static final class Tenants {
             private Tenants() {}
 
