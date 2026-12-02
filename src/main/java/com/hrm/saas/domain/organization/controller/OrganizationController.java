@@ -159,7 +159,7 @@ public class OrganizationController {
 
     @PostMapping(ApiRoutes.Organization.DEPARTMENTS)
     @Operation(summary = "Create department")
-    @PreAuthorize("(hasRole('TENANT_ADMIN') or @perm.has('tenant.settings.update')) and @entitlement.checkLimit('MAX_DEPARTMENTS', 1)")
+    @PreAuthorize("hasRole('TENANT_ADMIN') or @perm.has('tenant.settings.update')")
     public ResponseEntity<ApiResponse<DepartmentResponse>> createDepartment(
             @Valid @RequestBody DepartmentRequest request,
             @AuthenticationPrincipal UserPrincipal principal) {
