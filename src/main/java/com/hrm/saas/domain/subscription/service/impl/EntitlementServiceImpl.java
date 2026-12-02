@@ -34,7 +34,8 @@ public class EntitlementServiceImpl implements EntitlementService {
     @Override
     @Transactional(readOnly = true)
     public boolean isFeatureEnabled(UUID tenantId, String featureCode) {
-        if (tenantId == null || featureCode == null) return false;
+        if (tenantId == null || featureCode == null)
+            return false;
 
         // 1. Check Redis Cache
         Map<String, Boolean> cached = subscriptionCacheService.getCachedFeatures(tenantId);
@@ -50,15 +51,16 @@ public class EntitlementServiceImpl implements EntitlementService {
     @Override
     @Transactional(readOnly = true)
     public Long getFeatureLimit(UUID tenantId, String featureCode) {
-        if (tenantId == null || featureCode == null) return 0L;
+        if (tenantId == null || featureCode == null)
+            return 0L;
 
         Map<String, Long> cached = subscriptionCacheService.getCachedLimits(tenantId);
         if (cached != null) {
-            return cached.getOrDefault(featureCode.toUpperCase(), 0L);
+            return cached.getOrDefault(featureCode.toUpperCase(), -1L);
         }
 
         Map<String, Long> limitMap = resolveAndCacheLimits(tenantId);
-        return limitMap.getOrDefault(featureCode.toUpperCase(), 0L);
+        return limitMap.getOrDefault(featureCode.toUpperCase(), -1L);
     }
 
     @Override
@@ -84,16 +86,20 @@ public class EntitlementServiceImpl implements EntitlementService {
         // First check if suspended
         List<Subscription> suspended = subscriptionRepository.findSuspendedListByTenantId(tenantId);
         if (!suspended.isEmpty()) {
-            throw new AppException("Workspace subscription is currently suspended. Please contact support or resolve billing.", HttpStatus.PAYMENT_REQUIRED);
+            throw new AppException(
+                    "Workspace subscription is currently suspended. Please contact support or resolve billing.",
+                    HttpStatus.PAYMENT_REQUIRED);
         }
 
         Subscription sub = getActiveOrTrialingSubscription(tenantId);
         if (sub == null) {
-            throw new AppException("No active subscription plan found for this workspace. Please subscribe to proceed.", HttpStatus.PAYMENT_REQUIRED);
+            throw new AppException("No active subscription plan found for this workspace. Please subscribe to proceed.",
+                    HttpStatus.PAYMENT_REQUIRED);
         }
 
         if (!isFeatureEnabled(tenantId, featureCode)) {
-            throw new AppException("Feature '" + featureCode + "' is not included in your current subscription plan (" + sub.getPlan().getName() + "). Please upgrade your plan.", HttpStatus.FORBIDDEN);
+            throw new AppException("Feature '" + featureCode + "' is not included in your current subscription plan ("
+                    + sub.getPlan().getName() + "). Please upgrade your plan.", HttpStatus.FORBIDDEN);
         }
     }
 
@@ -104,7 +110,8 @@ public class EntitlementServiceImpl implements EntitlementService {
         if (limit != null && limit != -1) {
             long currentUsage = usageTrackingService.getCurrentUsage(tenantId, featureCode);
             if ((currentUsage + increment) > limit) {
-                throw new AppException("Plan limit exceeded for " + featureCode + ". Current usage: " + currentUsage + ", Limit: " + limit + ". Please upgrade your plan.", HttpStatus.CONFLICT);
+                throw new AppException("Plan limit exceeded for " + featureCode + ". Current usage: " + currentUsage
+                        + ", Limit: " + limit + ". Please upgrade your plan.", HttpStatus.CONFLICT);
             }
         }
     }
@@ -167,7 +174,7 @@ public class EntitlementServiceImpl implements EntitlementService {
         return featureMap;
     }
 
-    private Map<String, Long> resolveAndCacheLimits(UUID tenantId) {
+private Map<String, Long> resolveAndCacheLimits(UUID tenantId) {
         Subscription sub = getActiveOrTrialingSubscription(tenantId);
         Map<String, Long> limitMap = new HashMap<>();
 

@@ -15,6 +15,7 @@ public final class FeatureCodes {
 
     // Numerical limits (NUMERIC_LIMIT)
     public static final String MAX_EMPLOYEES = "MAX_EMPLOYEES";
+    public static final String MAX_DEPARTMENTS = "MAX_DEPARTMENTS";
     public static final String MAX_CUSTOM_ROLES = "MAX_CUSTOM_ROLES";
     public static final String MAX_STORAGE_MB = "MAX_STORAGE_MB";
 }
