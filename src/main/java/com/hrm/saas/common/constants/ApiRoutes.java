@@ -126,4 +126,23 @@ public final class ApiRoutes {
         public static final String USAGES = "/usages";
         public static final String ENTITLEMENTS = "/entitlements";
     }
+
+    /**
+     * Organization Management endpoints
+     */
+    public static final class Organization {
+        private Organization() {}
+
+        public static final String BASE = V1 + "/organization";
+        public static final String PROFILE = "/profile";
+        public static final String BRANCHES = "/branches";
+        public static final String LOCATIONS = "/locations";
+        public static final String DEPARTMENTS = "/departments";
+        public static final String DEPARTMENTS_TREE = "/departments/tree";
+        public static final String DESIGNATIONS = "/designations";
+        public static final String POSITIONS = "/positions";
+        public static final String REPORTING_RELATIONSHIPS = "/reporting-relationships";
+        public static final String STRUCTURE = "/structure";
+        public static final String BY_ID = "/{id}";
+    }
 }
