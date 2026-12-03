@@ -62,7 +62,7 @@ public class OrganizationServiceImpl implements OrganizationService {
                             .email(tenant.getCompanyEmail())
                             .phone(tenant.getPhone())
                             .defaultTimezone(tenant.getTimezone() != null ? tenant.getTimezone() : "UTC")
-                            .defaultCurrency(tenant.getCurrency() != null ? tenant.getCurrency() : "USD")
+                            .defaultCurrency(tenant.getCurrency() != null ? tenant.getCurrency() : "BDT")
                             .fiscalYearStartMonth(1)
                             .build();
                     return organizationRepository.save(created);
@@ -557,7 +557,8 @@ public class OrganizationServiceImpl implements OrganizationService {
     @Override
     @Transactional
     public void deleteReportingRelationship(UUID tenantId, UUID relationshipId) {
-        ReportingRelationship rel = reportingRelationshipRepository.findByIdAndTenantIdAndIsDeletedFalse(relationshipId, tenantId)
+        ReportingRelationship rel = reportingRelationshipRepository
+                .findByIdAndTenantIdAndIsDeletedFalse(relationshipId, tenantId)
 
                 .orElseThrow(() -> new AppException("Reporting relationship not found", HttpStatus.NOT_FOUND));
 

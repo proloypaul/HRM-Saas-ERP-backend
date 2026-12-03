@@ -26,7 +26,7 @@ public class TenantMapper {
                 .companyEmail(request.getCompanyEmail().trim().toLowerCase())
                 .phone(request.getPhone() != null ? request.getPhone().trim() : null)
                 .timezone(request.getTimezone() != null ? request.getTimezone() : "UTC")
-                .currency(request.getCurrency() != null ? request.getCurrency() : "USD")
+                .currency(request.getCurrency() != null ? request.getCurrency() : "BDT")
                 .status(TenantStatus.ACTIVE)
                 .build();
     }
