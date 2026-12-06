@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Invitation</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #1f2937;">
+    <p>Hello <span th:text="${employeeName}">Employee</span>,</p>
+    <p>You have been invited to join <strong th:text="${companyName}">Company</strong> on HRM SaaS ERP.</p>
+    <p>
+        <a th:href="${inviteLink}"
+           style="display: inline-block; padding: 10px 18px; background-color: #2563eb; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: bold;">
+            Accept Invitation
+        </a>
+    </p>
+    <p style="font-size: 12px; color: #6b7280;">
+        If you did not expect this invitation, you can safely ignore this email.
+    </p>
+</body>
+</html>
