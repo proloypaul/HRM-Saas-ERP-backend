@@ -24,6 +24,8 @@ public interface TenantMembershipRepository extends JpaRepository<TenantMembersh
             "WHERE tm.user.id = :userId AND tm.status = :status AND tm.isDeleted = false")
     List<TenantMembership> findAllByUserIdAndStatusWithTenant(@Param("userId") UUID userId, @Param("status") MembershipStatus status);
 
+    Optional<TenantMembership> findByUserIdAndTenantId(UUID userId, UUID tenantId);
+
     @Query("SELECT tm FROM TenantMembership tm " +
             "LEFT JOIN FETCH tm.tenant t " +
             "WHERE tm.user.id = :userId AND tm.tenant.id = :tenantId AND tm.isDeleted = false")

@@ -82,6 +82,17 @@ app:
     base-domain: ${BASE_DOMAIN:localhost}
     allow-localhost-subdomains: ${ALLOW_LOCALHOST_SUBDOMAINS:true}
     platform-subdomain: ${PLATFORM_SUBDOMAIN:platform}
+  aws:
+    s3:
+      bucket: ${AWS_S3_BUCKET:}
+      region: ${AWS_S3_REGION:us-east-1}
+      access-key: ${AWS_ACCESS_KEY_ID:}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:}
+      presign-expiration-minutes: ${AWS_S3_PRESIGN_MINUTES:5}
+  invitation:
+    expiration-hours: ${INVITATION_EXPIRATION_HOURS:72}
+    frontend-protocol: ${FRONTEND_PROTOCOL:http}
+    frontend-port: ${FRONTEND_PORT:3000}
   platform:
     root-email: ${PLATFORM_ROOT_EMAIL:superadmin@hrmsaas.com}
     root-password: ${PLATFORM_ROOT_PASSWORD:SuperAdmin@2026!}
