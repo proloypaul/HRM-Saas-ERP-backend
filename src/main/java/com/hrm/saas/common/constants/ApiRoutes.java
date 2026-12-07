@@ -145,4 +145,29 @@ public final class ApiRoutes {
         public static final String STRUCTURE = "/structure";
         public static final String BY_ID = "/{id}";
     }
+
+    /**
+     * Employee Management endpoints
+     */
+    public static final class Employee {
+        private Employee() {}
+
+        public static final String BASE = V1 + "/employees";
+        public static final String BY_ID = "/{id}";
+        public static final String PROFILE = "/{id}/profile";
+        public static final String ADDRESSES = "/{id}/addresses";
+        public static final String CONTACTS = "/{id}/contacts";
+        public static final String EMERGENCY_CONTACTS = "/{id}/emergency-contacts";
+        public static final String EDUCATIONS = "/{id}/educations";
+        public static final String EXPERIENCES = "/{id}/experiences";
+        public static final String BANK_ACCOUNTS = "/{id}/bank-accounts";
+        public static final String DOCUMENTS = "/{id}/documents";
+        public static final String STATUS = "/{id}/status";
+        public static final String TERMINATE = "/{id}/terminate";
+        public static final String REJOIN = "/{id}/rejoin";
+        public static final String HISTORY = "/{id}/history";
+        public static final String INVITE = "/{id}/invite";
+        public static final String PRESIGN_UPLOAD = "/{id}/storage/presign-upload";
+        public static final String SUB_BY_ID = "/{subId}";
+    }
 }

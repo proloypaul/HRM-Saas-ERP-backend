@@ -39,5 +39,5 @@ public class CreateTenantRequest {
     private String timezone = "UTC";
 
     @Builder.Default
-    private String currency = "USD";
+    private String currency = "BDT";
 }

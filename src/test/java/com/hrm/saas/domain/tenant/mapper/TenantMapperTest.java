@@ -23,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for {@link TenantMapper}.
  *
  * No Spring context — pure POJO instantiation, fastest possible test.
- * Covers: toEntity(), toResponse(), toDomainResponse(), null-safety, and field transformations.
+ * Covers: toEntity(), toResponse(), toDomainResponse(), null-safety, and field
+ * transformations.
  */
 @DisplayName("TenantMapper — Unit Tests")
 class TenantMapperTest {
@@ -59,7 +60,7 @@ class TenantMapperTest {
 
             assertNotNull(entity);
             assertEquals("Acme Corporation", entity.getName()); // trimmed
-            assertEquals("acme-corp", entity.getSlug());        // trimmed + lowercased
+            assertEquals("acme-corp", entity.getSlug()); // trimmed + lowercased
             assertEquals("Acme Global Inc.", entity.getLegalName());
             assertEquals("admin@acme.com", entity.getCompanyEmail()); // trimmed + lowercased
             assertEquals("+1 555-0199", entity.getPhone());
@@ -82,7 +83,7 @@ class TenantMapperTest {
             Tenant entity = mapper.toEntity(request);
 
             assertEquals("UTC", entity.getTimezone());
-            assertEquals("USD", entity.getCurrency());
+            assertEquals("BDT", entity.getCurrency());
         }
 
         @Test
@@ -128,7 +129,7 @@ class TenantMapperTest {
                     .phone("+1-555")
                     .status(TenantStatus.ACTIVE)
                     .timezone("UTC")
-                    .currency("USD")
+                    .currency("BDT")
                     .domains(List.of(domain))
                     .settings(settings)
                     .build();
@@ -158,7 +159,7 @@ class TenantMapperTest {
                     .slug("empty-co")
                     .companyEmail("e@e.com")
                     .status(TenantStatus.ACTIVE)
-                    .domains(null)   // null collection
+                    .domains(null) // null collection
                     .build();
 
             TenantResponse response = mapper.toResponse(tenant);
@@ -177,7 +178,7 @@ class TenantMapperTest {
                     .companyEmail("ns@e.com")
                     .status(TenantStatus.ACTIVE)
                     .domains(List.of())
-                    .settings(null)  // no settings
+                    .settings(null) // no settings
                     .build();
 
             TenantResponse response = mapper.toResponse(tenant);

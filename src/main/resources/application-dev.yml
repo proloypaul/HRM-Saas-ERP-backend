@@ -43,6 +43,33 @@ spring:
           min-idle: 2
           max-wait: 1000ms
 
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        retry:
+          enabled: true
+          initial-interval: 2000
+          max-attempts: 3
+          multiplier: 2.0
+        default-requeue-rejected: false
+
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:noreply@hrmsaas.com}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 # Application Security, Multi-Tenancy, Cache & JWT
 app:
   jwt:
@@ -82,6 +109,17 @@ app:
     base-domain: ${BASE_DOMAIN:localhost}
     allow-localhost-subdomains: ${ALLOW_LOCALHOST_SUBDOMAINS:true}
     platform-subdomain: ${PLATFORM_SUBDOMAIN:platform}
+  aws:
+    s3:
+      bucket: ${AWS_S3_BUCKET:}
+      region: ${AWS_S3_REGION:us-east-1}
+      access-key: ${AWS_ACCESS_KEY_ID:}
+      secret-key: ${AWS_SECRET_ACCESS_KEY:}
+      presign-expiration-minutes: ${AWS_S3_PRESIGN_MINUTES:5}
+  invitation:
+    expiration-hours: ${INVITATION_EXPIRATION_HOURS:72}
+    frontend-protocol: ${FRONTEND_PROTOCOL:http}
+    frontend-port: ${FRONTEND_PORT:3000}
   platform:
     root-email: ${PLATFORM_ROOT_EMAIL:superadmin@hrmsaas.com}
     root-password: ${PLATFORM_ROOT_PASSWORD:SuperAdmin@2026!}
