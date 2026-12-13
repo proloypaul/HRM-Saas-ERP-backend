@@ -37,6 +37,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import com.hrm.saas.domain.employee.specification.EmployeeSpecification;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -197,38 +198,8 @@ public class EmployeeServiceImpl implements EmployeeService {
             UUID tenantId, String search, UUID departmentId, UUID branchId,
             UUID designationId, EmployeeStatus status, EmploymentType employmentType, Pageable pageable) {
 
-        Specification<Employee> spec = (root, query, cb) -> {
-            List<Predicate> predicates = new ArrayList<>();
-            predicates.add(cb.equal(root.get("tenant").get("id"), tenantId));
-            predicates.add(cb.isFalse(root.get("isDeleted")));
-
-            if (search != null && !search.isBlank()) {
-                String pattern = "%" + search.trim().toLowerCase() + "%";
-                predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("firstName")), pattern),
-                        cb.like(cb.lower(root.get("lastName")), pattern),
-                        cb.like(cb.lower(root.get("employeeCode")), pattern),
-                        cb.like(cb.lower(root.get("workEmail")), pattern)
-                ));
-            }
-            if (departmentId != null) {
-                predicates.add(cb.equal(root.get("department").get("id"), departmentId));
-            }
-            if (branchId != null) {
-                predicates.add(cb.equal(root.get("branch").get("id"), branchId));
-            }
-            if (designationId != null) {
-                predicates.add(cb.equal(root.get("designation").get("id"), designationId));
-            }
-            if (status != null) {
-                predicates.add(cb.equal(root.get("status"), status));
-            }
-            if (employmentType != null) {
-                predicates.add(cb.equal(root.get("employmentType"), employmentType));
-            }
-
-            return cb.and(predicates.toArray(new Predicate[0]));
-        };
+        Specification<Employee> spec = EmployeeSpecification.filterEmployees(
+                tenantId, search, departmentId, branchId, designationId, status, employmentType);
 
         return employeeRepository.findAll(spec, pageable)
                 .map(e -> employeeMapper.toSummaryResponse(e, null));

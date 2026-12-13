@@ -48,8 +48,12 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    connection-timeout: 5000
     listener:
       simple:
+        auto-startup: ${RABBITMQ_LISTENER_AUTO_STARTUP:true}
+        missing-queues-fatal: false
+        recovery-interval: 30000
         retry:
           enabled: true
           initial-interval: 2000
