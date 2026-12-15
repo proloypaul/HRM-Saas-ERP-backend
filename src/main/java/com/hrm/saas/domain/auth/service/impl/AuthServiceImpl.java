@@ -355,13 +355,20 @@ public class AuthServiceImpl implements AuthService {
                 tokenHash, ActionTokenType.EMAIL_VERIFICATION)
                 .orElseThrow(() -> new AppException("Invalid or expired verification token", HttpStatus.BAD_REQUEST));
 
+        User user = actionToken.getUser();
+        if (Boolean.TRUE.equals(actionToken.getIsUsed()) && Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            log.info("Email already verified for user '{}', ignoring duplicate request", user.getId());
+            return;
+        }
+
         if (!actionToken.isValid()) {
             throw new AppException("Verification token is expired or has already been used", HttpStatus.BAD_REQUEST);
         }
 
-        User user = actionToken.getUser();
-        user.setIsEmailVerified(true);
-        userRepository.save(user);
+        if (!Boolean.TRUE.equals(user.getIsEmailVerified())) {
+            user.setIsEmailVerified(true);
+            userRepository.save(user);
+        }
 
         actionToken.setIsUsed(true);
         actionTokenRepository.save(actionToken);

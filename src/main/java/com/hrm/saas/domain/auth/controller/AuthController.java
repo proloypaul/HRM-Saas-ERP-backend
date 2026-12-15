@@ -12,7 +12,6 @@ import com.hrm.saas.domain.auth.security.UserPrincipal;
 import com.hrm.saas.domain.auth.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +22,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -96,15 +94,14 @@ public class AuthController {
         String ipAddress = servletRequest.getRemoteAddr();
 
         AuthResult result = authService.refresh(tokenToUse, userAgent, ipAddress);
-        // ResponseCookie refreshCookie =
-        // cookieUtils.createRefreshTokenCookie(result.getRawRefreshToken());
+        ResponseCookie refreshCookie = cookieUtils.createRefreshTokenCookie(result.getRawRefreshToken());
         ResponseCookie accessCookie = cookieUtils.createAccessTokenCookie(result.getAuthResponse().getAccessToken());
 
         AuthResponse responseBody = result.getAuthResponse();
         responseBody.setAccessToken(null);
 
         return ResponseEntity.ok()
-                // .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                 .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
                 .body(ApiResponse.success(responseBody, "Tokens refreshed successfully"));
     }
