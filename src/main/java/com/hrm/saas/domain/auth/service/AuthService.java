@@ -1,11 +1,13 @@
 package com.hrm.saas.domain.auth.service;
 
+import com.hrm.saas.domain.auth.dto.request.AcceptInvitationRequest;
 import com.hrm.saas.domain.auth.dto.request.ForgotPasswordRequest;
 import com.hrm.saas.domain.auth.dto.request.LoginRequest;
 import com.hrm.saas.domain.auth.dto.request.RegisterRequest;
 import com.hrm.saas.domain.auth.dto.request.ResetPasswordRequest;
 import com.hrm.saas.domain.auth.dto.request.VerifyEmailRequest;
 import com.hrm.saas.domain.auth.dto.response.AuthResult;
+import com.hrm.saas.domain.auth.dto.response.InvitationDetailsResponse;
 import com.hrm.saas.domain.auth.dto.response.TenantMembershipResponse;
 import com.hrm.saas.domain.auth.dto.response.UserResponse;
 
@@ -27,6 +29,10 @@ public interface AuthService {
     void resetPassword(ResetPasswordRequest request);
 
     void verifyEmail(VerifyEmailRequest request);
+
+    InvitationDetailsResponse getInvitationDetails(String token);
+
+    AuthResult acceptInvitation(AcceptInvitationRequest request, String userAgent, String ipAddress);
 
     UserResponse getCurrentUser(UUID userId);
 

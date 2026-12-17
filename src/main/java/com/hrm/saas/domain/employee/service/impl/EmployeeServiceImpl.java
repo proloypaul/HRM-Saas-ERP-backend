@@ -719,14 +719,14 @@ public class EmployeeServiceImpl implements EmployeeService {
         String rawToken = UUID.randomUUID().toString().replace("-", "");
         actionTokenRepository.save(AuthActionToken.builder()
                 .user(user)
-                .tokenType(ActionTokenType.EMAIL_VERIFICATION)
+                .tokenType(ActionTokenType.EMPLOYEE_INVITATION)
                 .tokenHash(TokenHashUtils.hashToken(rawToken))
                 .expiresAt(Instant.now().plusSeconds(invitationExpirationHours * 3600))
                 .build());
 
         String portSuffix = (frontendPort != null && !frontendPort.isBlank()) ? ":" + frontendPort : "";
         String tenantHost = tenant.getSlug() + "." + baseDomain;
-        String inviteLink = String.format("%s://%s%s/verify-email?token=%s",
+        String inviteLink = String.format("%s://%s%s/accept-invitation?token=%s",
                 frontendProtocol, tenantHost, portSuffix, rawToken);
         emailService.sendEmployeeInvitationEmail(email, emp.getFullName(), tenant.getName(), inviteLink);
 

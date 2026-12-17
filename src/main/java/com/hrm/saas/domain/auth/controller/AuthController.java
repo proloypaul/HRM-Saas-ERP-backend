@@ -192,4 +192,33 @@ public class AuthController {
         authService.verifyEmail(request);
         return ResponseEntity.ok(ApiResponse.success(null, "Email verified successfully"));
     }
+
+    @GetMapping("/invitation-details")
+    @Operation(summary = "Get invitation details for a valid employee invitation token")
+    public ResponseEntity<ApiResponse<com.hrm.saas.domain.auth.dto.response.InvitationDetailsResponse>> getInvitationDetails(
+            @RequestParam("token") String token) {
+        return ResponseEntity.ok(ApiResponse.success(authService.getInvitationDetails(token)));
+    }
+
+    @PostMapping("/accept-invitation")
+    @Operation(summary = "Accept employee invitation, set password, verify email, and login")
+    public ResponseEntity<ApiResponse<AuthResponse>> acceptInvitation(
+            @Valid @RequestBody com.hrm.saas.domain.auth.dto.request.AcceptInvitationRequest request,
+            HttpServletRequest httpRequest) {
+
+        AuthResult result = authService.acceptInvitation(
+                request,
+                httpRequest.getHeader("User-Agent"),
+                httpRequest.getRemoteAddr());
+        ResponseCookie refreshCookie = cookieUtils.createRefreshTokenCookie(result.getRawRefreshToken());
+        ResponseCookie accessCookie = cookieUtils.createAccessTokenCookie(result.getAuthResponse().getAccessToken());
+
+        AuthResponse responseBody = result.getAuthResponse();
+        responseBody.setAccessToken(null);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .body(ApiResponse.success(responseBody, "Invitation accepted successfully"));
+    }
 }
