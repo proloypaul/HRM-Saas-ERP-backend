@@ -28,14 +28,23 @@ public class JwtTokenProvider {
 
     @PostConstruct
     public void init() {
-        byte[] keyBytes;
-        try {
-            // Attempt base64 decode if formatted as base64
-            keyBytes = Decoders.BASE64.decode(jwtProperties.getSecret());
-        } catch (Exception e) {
-            keyBytes = jwtProperties.getSecret().getBytes(StandardCharsets.UTF_8);
+        String secret = jwtProperties.getSecret();
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT secret is missing. Check app.jwt.secret configuration.");
         }
-        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+
+        try {
+            byte[] keyBytes = Decoders.BASE64.decode(secret);
+            this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+            log.info("JWT secret successfully initialized.");
+        } catch (io.jsonwebtoken.security.WeakKeyException e) {
+            throw new IllegalStateException(
+                    "JWT secret is too short. HS256 requires at least 256 bits.", e);
+        } catch (io.jsonwebtoken.io.DecodingException e) {
+            throw new IllegalStateException(
+                    "JWT secret must contain a valid Base64-encoded key.", e);
+        }
     }
 
     /**
