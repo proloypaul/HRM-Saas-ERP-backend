@@ -88,7 +88,7 @@ app:
       http-only: ${COOKIE_HTTP_ONLY:true}
       secure: ${COOKIE_SECURE:false}
       same-site: ${COOKIE_SAME_SITE:Lax}
-      domain: ${COOKIE_DOMAIN:}
+      domain: ${COOKIE_DOMAIN:lvh.me}
       path: ${COOKIE_PATH:/}
       refresh-path: ${COOKIE_REFRESH_PATH:/api/v1/auth}
       max-age: ${COOKIE_MAX_AGE:7d}
@@ -110,9 +110,11 @@ app:
       key-prefix: hrm
   tenancy:
     mode: ${TENANCY_MODE:LOCAL}
-    base-domain: ${BASE_DOMAIN:localhost}
+    base-domain: ${BASE_DOMAIN:lvh.me}
     allow-localhost-subdomains: ${ALLOW_LOCALHOST_SUBDOMAINS:true}
     platform-subdomain: ${PLATFORM_SUBDOMAIN:platform}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://lvh.me:3000,http://*.lvh.me:3000}
   aws:
     s3:
       bucket: ${AWS_S3_BUCKET:}
