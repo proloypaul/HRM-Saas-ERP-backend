@@ -14,7 +14,8 @@ import java.util.UUID;
 @Entity
 @Table(name = "attendance_sessions", indexes = {
     @Index(name = "idx_att_session_record", columnList = "tenant_id, attendance_record_id"),
-    @Index(name = "idx_att_session_emp_status", columnList = "tenant_id, employee_id, session_status")
+    @Index(name = "idx_att_session_emp_status", columnList = "tenant_id, employee_id, session_status"),
+    @Index(name = "idx_att_session_idempotency", columnList = "tenant_id, employee_id, idempotency_key")
 })
 @Getter
 @Setter
@@ -83,4 +84,7 @@ public class AttendanceSession extends BaseEntity {
 
     @Column(length = 500)
     private String notes;
+
+    @Column(name = "idempotency_key", length = 100)
+    private String idempotencyKey;
 }
