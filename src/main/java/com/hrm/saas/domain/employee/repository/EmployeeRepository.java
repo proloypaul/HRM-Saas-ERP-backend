@@ -13,6 +13,8 @@ import java.util.UUID;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, UUID>, JpaSpecificationExecutor<Employee> {
     Optional<Employee> findByIdAndTenantIdAndIsDeletedFalse(UUID id, UUID tenantId);
+
+    Optional<Employee> findByUserIdAndTenantIdAndIsDeletedFalse(UUID userId, UUID tenantId);
     boolean existsByTenantIdAndEmployeeCodeIgnoreCaseAndIsDeletedFalse(UUID tenantId, String employeeCode);
     boolean existsByTenantIdAndWorkEmailIgnoreCaseAndIsDeletedFalse(UUID tenantId, String workEmail);
     long countByTenantIdAndStatusInAndIsDeletedFalse(UUID tenantId, List<EmployeeStatus> statuses);
