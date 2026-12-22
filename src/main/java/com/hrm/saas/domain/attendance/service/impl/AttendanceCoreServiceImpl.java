@@ -19,6 +19,8 @@ import com.hrm.saas.domain.employee.repository.EmployeeRepository;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import com.hrm.saas.domain.tenant.repository.TenantRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -114,21 +116,39 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
         }
 
         PunchSource source = request != null && request.getSource() != null ? request.getSource() : PunchSource.WEB;
-        AttendanceSession session = sessionRepository.save(AttendanceSession.builder()
-                .tenant(tenant)
-                .attendanceRecord(record)
-                .employee(employee)
-                .checkInTime(now)
-                .checkInSource(source)
-                .checkInIp(ipAddress)
-                .checkInLatitude(request != null ? request.getLatitude() : null)
-                .checkInLongitude(request != null ? request.getLongitude() : null)
-                .sessionStatus(SessionStatus.OPEN)
-                .notes(request != null ? request.getNotes() : null)
-                .idempotencyKey(request != null && request.getIdempotencyKey() != null && !request.getIdempotencyKey().isBlank()
-                        ? request.getIdempotencyKey().trim()
-                        : null)
-                .build());
+        String idempotencyKey = (request != null && request.getIdempotencyKey() != null && !request.getIdempotencyKey().isBlank())
+                ? request.getIdempotencyKey().trim()
+                : null;
+
+        AttendanceSession session;
+        try {
+            session = sessionRepository.save(AttendanceSession.builder()
+                    .tenant(tenant)
+                    .attendanceRecord(record)
+                    .employee(employee)
+                    .checkInTime(now)
+                    .checkInSource(source)
+                    .checkInIp(ipAddress)
+                    .checkInLatitude(request != null ? request.getLatitude() : null)
+                    .checkInLongitude(request != null ? request.getLongitude() : null)
+                    .sessionStatus(SessionStatus.OPEN)
+                    .notes(request != null ? request.getNotes() : null)
+                    .idempotencyKey(idempotencyKey)
+                    .build());
+        } catch (DataIntegrityViolationException ex) {
+            if (idempotencyKey != null) {
+                var existing = sessionRepository.findByTenantIdAndEmployeeIdAndIdempotencyKeyAndIsDeletedFalse(
+                        tenantId, employee.getId(), idempotencyKey);
+                if (existing.isPresent()) {
+                    AttendanceRecord existingRecord = existing.get().getAttendanceRecord();
+                    List<AttendanceSession> sessions = sessionRepository
+                            .findAllByAttendanceRecordIdAndTenantIdAndIsDeletedFalseOrderByCheckInTimeAsc(
+                                    existingRecord.getId(), tenantId);
+                    return mapper.toResponse(existingRecord, sessions);
+                }
+            }
+            throw new AppException("Employee already has an open check-in session", HttpStatus.CONFLICT);
+        }
 
         eventRepository.save(AttendanceEvent.builder()
                 .tenant(tenant)
@@ -154,8 +174,9 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
         Employee employee = resolveTargetEmployee(tenantId, actorUserId, canManageOthers, request != null ? request.getEmployeeId() : null);
 
         AttendanceSession openSession = sessionRepository
-                .findFirstByTenantIdAndEmployeeIdAndSessionStatusAndIsDeletedFalseOrderByCheckInTimeDesc(
-                        tenantId, employee.getId(), SessionStatus.OPEN)
+                .findOpenSessionsForUpdate(tenantId, employee.getId(), SessionStatus.OPEN, PageRequest.of(0, 1))
+                .stream()
+                .findFirst()
                 .orElseThrow(() -> new AppException("No open check-in session found", HttpStatus.BAD_REQUEST));
 
         Instant now = Instant.now();

@@ -1,7 +1,10 @@
 package com.hrm.saas.domain.attendance.engine;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hrm.saas.domain.attendance.entity.*;
 import com.hrm.saas.domain.attendance.enums.AttendanceStatus;
+import com.hrm.saas.domain.attendance.enums.SessionStatus;
 import com.hrm.saas.domain.attendance.repository.*;
 import com.hrm.saas.domain.attendance.util.AttendanceTimeUtils;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +16,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -24,11 +28,12 @@ public class AttendanceCalculationService {
     private final AttendanceCalculationSnapshotRepository snapshotRepository;
     private final AttendanceRecordRepository recordRepository;
     private final OvertimeCalculator overtimeCalculator;
+    private final AttendanceStatusResolver statusResolver;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public AttendanceCalculationResult calculateAndSnapshot(
             AttendanceRecord record, List<AttendanceSession> sessions, ZoneId tenantZone) {
-
         UUID tenantId = record.getTenant().getId();
         AttendancePolicy attPolicy = attendancePolicyRepository
                 .findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId)
@@ -36,6 +41,18 @@ public class AttendanceCalculationService {
         OvertimePolicy otPolicy = overtimePolicyRepository
                 .findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId)
                 .orElse(null);
+        return calculateAndSnapshot(record, sessions, tenantZone, attPolicy, otPolicy, false, false);
+    }
+
+    @Transactional
+    public AttendanceCalculationResult calculateAndSnapshot(
+            AttendanceRecord record,
+            List<AttendanceSession> sessions,
+            ZoneId tenantZone,
+            AttendancePolicy attPolicy,
+            OvertimePolicy otPolicy,
+            boolean isHoliday,
+            boolean isWeekend) {
 
         Shift shift = record.getShift();
         LocalDate date = record.getAttendanceDate();
@@ -59,12 +76,12 @@ public class AttendanceCalculationService {
 
         Instant actualOut = sessions.stream()
                 .map(AttendanceSession::getCheckOutTime)
-                .filter(java.util.Objects::nonNull)
+                .filter(Objects::nonNull)
                 .max(Instant::compareTo)
                 .orElse(record.getCheckOutTime());
 
-        int totalSessionMinutes = sessions.stream().mapToInt(AttendanceSession::getWorkedMinutes).sum();
-        int netWorkedMinutes = Math.max(0, totalSessionMinutes);
+        boolean hasOpenSession = sessions.stream().anyMatch(s -> s.getSessionStatus() == SessionStatus.OPEN);
+        int netWorkedMinutes = Math.max(0, sessions.stream().mapToInt(AttendanceSession::getWorkedMinutes).sum());
 
         int lateMinutes = 0;
         if (scheduledStart != null && actualIn != null
@@ -81,8 +98,8 @@ public class AttendanceCalculationService {
         }
 
         int overtimeMinutes = overtimeCalculator.calculateDailyOvertime(netWorkedMinutes, standardWorkMinutes, otPolicy);
-
-        AttendanceStatus status = resolveStatus(netWorkedMinutes, lateMinutes, attPolicy);
+        AttendanceStatus status = statusResolver.resolve(
+                netWorkedMinutes, lateMinutes, isHoliday, isWeekend, hasOpenSession, attPolicy);
 
         Instant now = Instant.now();
         record.setStatus(status);
@@ -97,6 +114,28 @@ public class AttendanceCalculationService {
         record.setCalculatedAt(now);
         recordRepository.save(record);
 
+        AttendanceCalculationInputs inputs = AttendanceCalculationInputs.builder()
+                .timezone(tenantZone.getId())
+                .shiftId(shift != null ? shift.getId() : null)
+                .shiftVersion(shift != null ? shift.getCurrentVersion() : null)
+                .attendancePolicyId(attPolicy != null ? attPolicy.getId() : null)
+                .overtimePolicyId(otPolicy != null ? otPolicy.getId() : null)
+                .standardWorkMinutes(standardWorkMinutes)
+                .graceInMinutes(graceIn)
+                .graceOutMinutes(graceOut)
+                .sessions(sessions.stream().map(s -> AttendanceCalculationInputs.SessionInput.builder()
+                        .sessionId(s.getId())
+                        .checkInTime(s.getCheckInTime())
+                        .checkOutTime(s.getCheckOutTime())
+                        .workedMinutes(s.getWorkedMinutes())
+                        .build()).toList())
+                .build();
+
+        AttendanceCalculationResult result = new AttendanceCalculationResult(
+                date, status, standardWorkMinutes, netWorkedMinutes, breakMinutes,
+                lateMinutes, earlyDepartureMinutes, overtimeMinutes,
+                scheduledStart, scheduledEnd, actualIn, actualOut);
+
         snapshotRepository.save(AttendanceCalculationSnapshot.builder()
                 .tenant(record.getTenant())
                 .attendanceRecord(record)
@@ -108,30 +147,19 @@ public class AttendanceCalculationService {
                 .appliedGraceInMinutes(graceIn)
                 .appliedGraceOutMinutes(graceOut)
                 .calculationVersion(record.getCalculationVersion())
-                .calculationInputs("sessions=" + sessions.size() + ",netWorked=" + netWorkedMinutes)
-                .calculationResults("status=" + status + ",late=" + lateMinutes + ",ot=" + overtimeMinutes)
+                .calculationInputs(toJson(inputs))
+                .calculationResults(toJson(result))
                 .calculatedAt(now)
                 .build());
 
-        return new AttendanceCalculationResult(
-                date, status, standardWorkMinutes, netWorkedMinutes, breakMinutes,
-                lateMinutes, earlyDepartureMinutes, overtimeMinutes,
-                scheduledStart, scheduledEnd, actualIn, actualOut);
+        return result;
     }
 
-    private AttendanceStatus resolveStatus(int workedMinutes, int lateMinutes, AttendancePolicy policy) {
-        int absentThreshold = policy != null ? policy.getAbsentThresholdMinutes() : 120;
-        int halfDayThreshold = policy != null ? policy.getHalfDayThresholdMinutes() : 240;
-
-        if (workedMinutes < absentThreshold) {
-            return AttendanceStatus.ABSENT;
+    private String toJson(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            return value.toString();
         }
-        if (workedMinutes < halfDayThreshold) {
-            return AttendanceStatus.HALF_DAY;
-        }
-        if (lateMinutes > 0) {
-            return AttendanceStatus.LATE;
-        }
-        return AttendanceStatus.PRESENT;
     }
 }
