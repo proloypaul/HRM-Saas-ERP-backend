@@ -7,6 +7,8 @@ import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "holiday_assignments", indexes = {
     @Index(name = "idx_holiday_assign_scope", columnList = "tenant_id, holiday_calendar_id, branch_id, department_id")
@@ -17,6 +19,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class HolidayAssignment extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

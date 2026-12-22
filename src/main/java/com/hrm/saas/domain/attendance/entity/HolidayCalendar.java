@@ -5,6 +5,8 @@ import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "holiday_calendars", uniqueConstraints = {
     @UniqueConstraint(name = "uq_holiday_cal_tenant_code", columnNames = {"tenant_id", "code"})
@@ -15,6 +17,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class HolidayCalendar extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

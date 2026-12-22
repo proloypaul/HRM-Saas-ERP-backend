@@ -5,6 +5,8 @@ import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "attendance_policies", indexes = {
     @Index(name = "idx_att_policy_tenant", columnList = "tenant_id")
@@ -15,6 +17,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class AttendancePolicy extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

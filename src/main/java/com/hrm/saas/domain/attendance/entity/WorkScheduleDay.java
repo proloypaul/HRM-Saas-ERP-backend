@@ -7,6 +7,7 @@ import lombok.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "work_schedule_days", uniqueConstraints = {
@@ -18,6 +19,10 @@ import java.time.LocalTime;
 @AllArgsConstructor
 @Builder
 public class WorkScheduleDay extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

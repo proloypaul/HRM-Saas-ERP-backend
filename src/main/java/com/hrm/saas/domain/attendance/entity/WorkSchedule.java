@@ -5,6 +5,8 @@ import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "work_schedules", indexes = {
     @Index(name = "idx_work_schedule_tenant", columnList = "tenant_id")
@@ -17,6 +19,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class WorkSchedule extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

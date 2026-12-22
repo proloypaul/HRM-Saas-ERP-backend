@@ -6,6 +6,8 @@ import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 @Entity
 @Table(name = "overtime_policies", indexes = {
     @Index(name = "idx_ot_policy_tenant", columnList = "tenant_id")
@@ -16,6 +18,10 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class OvertimePolicy extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)

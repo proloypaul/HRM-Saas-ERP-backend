@@ -9,6 +9,7 @@ import lombok.*;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.UUID;
 
 @Entity
 @Table(name = "attendance_records", indexes = {
@@ -23,6 +24,10 @@ import java.time.LocalDate;
 @AllArgsConstructor
 @Builder
 public class AttendanceRecord extends BaseEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)
