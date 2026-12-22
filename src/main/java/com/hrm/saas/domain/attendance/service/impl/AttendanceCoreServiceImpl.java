@@ -4,6 +4,7 @@ import com.hrm.saas.common.exception.AppException;
 import com.hrm.saas.domain.attendance.dto.request.CheckInRequest;
 import com.hrm.saas.domain.attendance.dto.request.CheckOutRequest;
 import com.hrm.saas.domain.attendance.dto.response.AttendanceRecordResponse;
+import com.hrm.saas.domain.attendance.engine.AttendanceCalculationService;
 import com.hrm.saas.domain.attendance.entity.*;
 import com.hrm.saas.domain.attendance.enums.AttendanceEventType;
 import com.hrm.saas.domain.attendance.enums.AttendanceStatus;
@@ -41,6 +42,7 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
     private final EmployeeRepository employeeRepository;
     private final TenantRepository tenantRepository;
     private final AttendanceMapper mapper;
+    private final AttendanceCalculationService calculationService;
 
     @Override
     @Transactional
@@ -173,12 +175,9 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
         List<AttendanceSession> sessions = sessionRepository
                 .findAllByAttendanceRecordIdAndTenantIdAndIsDeletedFalseOrderByCheckInTimeAsc(record.getId(), tenantId);
 
-        int totalWorked = sessions.stream().mapToInt(AttendanceSession::getWorkedMinutes).sum();
-        record.setWorkedMinutes(totalWorked);
-        record.setCheckOutTime(now);
         record.setIsMissingCheckout(false);
-        record.setCalculatedAt(now);
-        record = recordRepository.save(record);
+        ZoneId tenantZone = AttendanceTimeUtils.resolveZone(record.getTenant().getTimezone());
+        calculationService.calculateAndSnapshot(record, sessions, tenantZone);
 
         eventRepository.save(AttendanceEvent.builder()
                 .tenant(record.getTenant())
