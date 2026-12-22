@@ -73,27 +73,47 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
         Shift shift = shiftRepository.findByIdAndTenantIdAndIsDeletedFalse(shiftId, tenantId)
                 .orElseThrow(() -> new AppException("Shift not found", HttpStatus.NOT_FOUND));
 
-        String newCode = request.getCode().trim().toUpperCase();
+        String newCode = request.getCode() != null ? request.getCode().trim().toUpperCase() : shift.getCode();
         if (!shift.getCode().equalsIgnoreCase(newCode)
                 && shiftRepository.existsByTenantIdAndCodeIgnoreCaseAndIsDeletedFalse(tenantId, newCode)) {
             throw new AppException("Shift code already exists: " + newCode, HttpStatus.CONFLICT);
         }
 
-        boolean overnight = !request.getEndTime().isAfter(request.getStartTime());
+        if (request.getCode() != null && !request.getCode().isBlank()) {
+            shift.setCode(newCode);
+        }
+        if (request.getName() != null && !request.getName().isBlank()) {
+            shift.setName(request.getName().trim());
+        }
+        if (request.getDescription() != null) {
+            shift.setDescription(request.getDescription());
+        }
+        if (request.getStartTime() != null) {
+            shift.setStartTime(request.getStartTime());
+        }
+        if (request.getEndTime() != null) {
+            shift.setEndTime(request.getEndTime());
+        }
+        boolean overnight = !shift.getEndTime().isAfter(shift.getStartTime());
         int nextVersion = shift.getCurrentVersion() + 1;
 
-        shift.setCode(newCode);
-        shift.setName(request.getName().trim());
-        shift.setDescription(request.getDescription());
-        shift.setStartTime(request.getStartTime());
-        shift.setEndTime(request.getEndTime());
         shift.setIsOvernight(overnight);
-        shift.setBreakMinutes(request.getBreakMinutes());
-        shift.setGraceInMinutes(request.getGraceInMinutes());
-        shift.setGraceOutMinutes(request.getGraceOutMinutes());
-        shift.setStandardWorkMinutes(request.getStandardWorkMinutes());
+        if (request.getBreakMinutes() != null) {
+            shift.setBreakMinutes(request.getBreakMinutes());
+        }
+        if (request.getGraceInMinutes() != null) {
+            shift.setGraceInMinutes(request.getGraceInMinutes());
+        }
+        if (request.getGraceOutMinutes() != null) {
+            shift.setGraceOutMinutes(request.getGraceOutMinutes());
+        }
+        if (request.getStandardWorkMinutes() != null) {
+            shift.setStandardWorkMinutes(request.getStandardWorkMinutes());
+        }
         shift.setCurrentVersion(nextVersion);
-        shift.setIsActive(request.getIsActive());
+        if (request.getIsActive() != null) {
+            shift.setIsActive(request.getIsActive());
+        }
 
         Shift saved = shiftRepository.save(shift);
         saveShiftVersion(shift.getTenant(), saved, nextVersion);
@@ -145,14 +165,27 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
         WorkSchedule schedule = workScheduleRepository.findByIdAndTenantIdAndIsDeletedFalse(scheduleId, tenantId)
                 .orElseThrow(() -> new AppException("Work schedule not found", HttpStatus.NOT_FOUND));
 
-        schedule.setName(request.getName().trim());
-        schedule.setDescription(request.getDescription());
-        schedule.setIsDefault(request.getIsDefault());
-        schedule.setIsActive(request.getIsActive());
+        if (request.getName() != null && !request.getName().isBlank()) {
+            schedule.setName(request.getName().trim());
+        }
+        if (request.getDescription() != null) {
+            schedule.setDescription(request.getDescription());
+        }
+        if (request.getIsDefault() != null) {
+            schedule.setIsDefault(request.getIsDefault());
+        }
+        if (request.getIsActive() != null) {
+            schedule.setIsActive(request.getIsActive());
+        }
         WorkSchedule saved = workScheduleRepository.save(schedule);
 
-        workScheduleDayRepository.deleteAllByWorkScheduleIdAndTenantId(scheduleId, tenantId);
-        List<WorkScheduleDay> days = saveScheduleDays(schedule.getTenant(), saved, request.getDays());
+        List<WorkScheduleDay> days;
+        if (request.getDays() != null) {
+            workScheduleDayRepository.deleteAllByWorkScheduleIdAndTenantId(scheduleId, tenantId);
+            days = saveScheduleDays(schedule.getTenant(), saved, request.getDays());
+        } else {
+            days = workScheduleDayRepository.findAllByWorkScheduleIdAndTenantIdAndIsDeletedFalse(scheduleId, tenantId);
+        }
         return mapper.toResponse(saved, days);
     }
 
