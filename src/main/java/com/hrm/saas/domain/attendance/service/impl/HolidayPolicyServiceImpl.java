@@ -104,12 +104,7 @@ public class HolidayPolicyServiceImpl implements HolidayPolicyService {
                         .orElseThrow(() -> new AppException("Department not found", HttpStatus.NOT_FOUND))
                 : null;
 
-        assignmentRepository.save(HolidayAssignment.builder()
-                .tenant(tenant)
-                .holidayCalendar(calendar)
-                .branch(branch)
-                .department(department)
-                .build());
+        assignmentRepository.save(mapper.toEntity(tenant, calendar, branch, department));
     }
 
     @Override
