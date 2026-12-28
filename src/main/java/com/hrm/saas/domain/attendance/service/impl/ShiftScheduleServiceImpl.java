@@ -234,17 +234,7 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
                     .orElseThrow(() -> new AppException("Work schedule not found", HttpStatus.NOT_FOUND));
         }
 
-        ShiftAssignment assignment = ShiftAssignment.builder()
-                .tenant(tenant)
-                .employee(employee)
-                .shift(shift)
-                .workSchedule(schedule)
-                .effectiveFrom(request.getEffectiveFrom())
-                .effectiveTo(request.getEffectiveTo())
-                .assignmentType(request.getAssignmentType())
-                .isActive(true)
-                .assignedByUserId(actorUserId)
-                .build();
+        ShiftAssignment assignment = mapper.toEntity(request, tenant, employee, shift, schedule, actorUserId);
 
         return mapper.toResponse(shiftAssignmentRepository.save(assignment));
     }

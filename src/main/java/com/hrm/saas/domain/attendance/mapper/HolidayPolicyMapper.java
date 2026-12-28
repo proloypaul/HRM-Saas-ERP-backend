@@ -3,6 +3,8 @@ package com.hrm.saas.domain.attendance.mapper;
 import com.hrm.saas.domain.attendance.dto.request.*;
 import com.hrm.saas.domain.attendance.dto.response.*;
 import com.hrm.saas.domain.attendance.entity.*;
+import com.hrm.saas.domain.organization.entity.Branch;
+import com.hrm.saas.domain.organization.entity.Department;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import org.springframework.stereotype.Component;
 
@@ -54,6 +56,15 @@ public class HolidayPolicyMapper {
                 .isRecurring(h.getIsRecurring())
                 .description(h.getDescription())
                 .isActive(h.getIsActive())
+                .build();
+    }
+
+    public HolidayAssignment toEntity(Tenant tenant, HolidayCalendar calendar, Branch branch, Department department) {
+        return HolidayAssignment.builder()
+                .tenant(tenant)
+                .holidayCalendar(calendar)
+                .branch(branch)
+                .department(department)
                 .build();
     }
 

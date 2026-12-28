@@ -1,5 +1,6 @@
 package com.hrm.saas.domain.attendance.mapper;
 
+import com.hrm.saas.domain.attendance.dto.request.ShiftAssignmentRequest;
 import com.hrm.saas.domain.attendance.dto.request.ShiftRequest;
 import com.hrm.saas.domain.attendance.dto.request.WorkScheduleRequest;
 import com.hrm.saas.domain.attendance.dto.response.ShiftAssignmentResponse;
@@ -9,10 +10,12 @@ import com.hrm.saas.domain.attendance.entity.Shift;
 import com.hrm.saas.domain.attendance.entity.ShiftAssignment;
 import com.hrm.saas.domain.attendance.entity.WorkSchedule;
 import com.hrm.saas.domain.attendance.entity.WorkScheduleDay;
+import com.hrm.saas.domain.employee.entity.Employee;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class ShiftScheduleMapper {
@@ -82,6 +85,22 @@ public class ShiftScheduleMapper {
                         .scheduledEndTime(d.getScheduledEndTime())
                         .breakMinutes(d.getBreakMinutes())
                         .build()).toList())
+                .build();
+    }
+
+    public ShiftAssignment toEntity(
+            ShiftAssignmentRequest request, Tenant tenant, Employee employee,
+            Shift shift, WorkSchedule schedule, UUID actorUserId) {
+        return ShiftAssignment.builder()
+                .tenant(tenant)
+                .employee(employee)
+                .shift(shift)
+                .workSchedule(schedule)
+                .effectiveFrom(request.getEffectiveFrom())
+                .effectiveTo(request.getEffectiveTo())
+                .assignmentType(request.getAssignmentType())
+                .isActive(true)
+                .assignedByUserId(actorUserId)
                 .build();
     }
 
