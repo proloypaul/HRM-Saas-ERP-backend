@@ -7,6 +7,7 @@ import com.hrm.saas.domain.attendance.enums.AttendanceStatus;
 import com.hrm.saas.domain.attendance.enums.PunchSource;
 import com.hrm.saas.domain.attendance.enums.SessionStatus;
 import com.hrm.saas.domain.attendance.repository.*;
+import com.hrm.saas.domain.attendance.service.TimezoneService;
 import com.hrm.saas.domain.attendance.util.AttendanceTimeUtils;
 import com.hrm.saas.domain.employee.entity.Employee;
 import com.hrm.saas.domain.employee.enums.EmployeeStatus;
@@ -44,6 +45,7 @@ public class AttendanceAutomationService {
     private final HolidayCalendarRepository holidayCalendarRepository;
     private final HolidayRepository holidayRepository;
     private final AttendanceCalculationService calculationService;
+    private final TimezoneService timezoneService;
 
     @Transactional
     public void processAutoCheckoutsForTenant(Tenant tenant) {
@@ -80,7 +82,9 @@ public class AttendanceAutomationService {
                         .findAllByAttendanceRecordIdAndTenantIdAndIsDeletedFalseOrderByCheckInTimeAsc(
                                 record.getId(), tenantId);
 
-                calculationService.calculateAndSnapshot(record, allSessions, tenantZone);
+                ZoneId recordZone = timezoneService.getBranchZone(
+                        record.getTimezone() != null ? record.getTimezone() : tenantZone.getId());
+                calculationService.calculateAndSnapshot(record, allSessions, recordZone);
 
                 eventRepository.save(AttendanceEvent.builder()
                         .tenant(tenant)
@@ -148,9 +152,12 @@ public class AttendanceAutomationService {
                     ? AttendanceStatus.HOLIDAY
                     : (isWeekend ? AttendanceStatus.WEEKEND : AttendanceStatus.ABSENT);
 
+            ZoneId empZone = timezoneService.resolveEffectiveZone(emp.getBranch(), tenant);
             recordRepository.save(AttendanceRecord.builder()
                     .tenant(tenant)
                     .employee(emp)
+                    .branch(emp.getBranch())
+                    .timezone(empZone.getId())
                     .shiftAssignment(assignment)
                     .shift(assignment != null ? assignment.getShift() : null)
                     .attendanceDate(targetDate)

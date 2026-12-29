@@ -13,9 +13,11 @@ import com.hrm.saas.domain.attendance.enums.SessionStatus;
 import com.hrm.saas.domain.attendance.mapper.AttendanceMapper;
 import com.hrm.saas.domain.attendance.repository.*;
 import com.hrm.saas.domain.attendance.service.AttendanceCoreService;
+import com.hrm.saas.domain.attendance.service.TimezoneService;
 import com.hrm.saas.domain.attendance.util.AttendanceTimeUtils;
 import com.hrm.saas.domain.employee.entity.Employee;
 import com.hrm.saas.domain.employee.repository.EmployeeRepository;
+import com.hrm.saas.domain.organization.entity.Branch;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import com.hrm.saas.domain.tenant.repository.TenantRepository;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +47,7 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
         private final TenantRepository tenantRepository;
         private final AttendanceMapper mapper;
         private final AttendanceCalculationService calculationService;
+        private final TimezoneService timezoneService;
 
         @Override
         @Transactional
@@ -75,12 +78,12 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
                         throw new AppException("Employee already has an open check-in session", HttpStatus.BAD_REQUEST);
                 }
 
-                String branchTz = employee.getBranch() != null ? employee.getBranch().getTimezone() : null;
-                ZoneId tenantZone = AttendanceTimeUtils.resolveZone(branchTz, tenant.getTimezone());
-                Instant now = Instant.now();
+                Branch effectiveBranch = employee.getBranch();
+                ZoneId tenantZone = timezoneService.resolveEffectiveZone(effectiveBranch, tenant);
+                Instant now = timezoneService.getCurrentInstant();
                 LocalDate attendanceDate = AttendanceTimeUtils.getLocalDate(now, tenantZone);
 
-                UUID branchId = employee.getBranch() != null ? employee.getBranch().getId() : null;
+                UUID branchId = effectiveBranch != null ? effectiveBranch.getId() : null;
                 AttendancePolicy policy = (branchId != null
                                 ? policyRepository
                                                 .findByTenantIdAndBranchIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(
@@ -111,6 +114,8 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
                                         .employee(employee)
                                         .shiftAssignment(assignment)
                                         .shift(assignment != null ? assignment.getShift() : null)
+                                        .branch(effectiveBranch)
+                                        .timezone(tenantZone.getId())
                                         .attendanceDate(attendanceDate)
                                         .status(AttendanceStatus.PRESENT)
                                         .scheduledWorkMinutes(assignment != null
@@ -221,8 +226,9 @@ public class AttendanceCoreServiceImpl implements AttendanceCoreService {
                                                 record.getId(), tenantId);
 
                 record.setIsMissingCheckout(false);
-                ZoneId tenantZone = AttendanceTimeUtils.resolveZone(record.getTenant().getTimezone());
-                calculationService.calculateAndSnapshot(record, sessions, tenantZone);
+                ZoneId recordZone = timezoneService.getBranchZone(
+                                record.getTimezone() != null ? record.getTimezone() : record.getTenant().getTimezone());
+                calculationService.calculateAndSnapshot(record, sessions, recordZone);
 
                 eventRepository.save(AttendanceEvent.builder()
                                 .tenant(record.getTenant())

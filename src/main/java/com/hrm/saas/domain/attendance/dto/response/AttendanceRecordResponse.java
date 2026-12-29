@@ -20,6 +20,9 @@ public class AttendanceRecordResponse {
     private LocalDate attendanceDate;
     private UUID shiftId;
     private String shiftName;
+    private UUID branchId;
+    private String branchName;
+    private String timezone;
     private AttendanceStatus status;
     private Integer scheduledWorkMinutes;
     private Integer workedMinutes;

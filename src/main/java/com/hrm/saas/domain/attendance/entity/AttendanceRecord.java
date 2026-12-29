@@ -3,6 +3,7 @@ package com.hrm.saas.domain.attendance.entity;
 import com.hrm.saas.common.entity.BaseEntity;
 import com.hrm.saas.domain.attendance.enums.AttendanceStatus;
 import com.hrm.saas.domain.employee.entity.Employee;
+import com.hrm.saas.domain.organization.entity.Branch;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
@@ -44,6 +45,13 @@ public class AttendanceRecord extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shift_id")
     private Shift shift;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "branch_id")
+    private Branch branch;
+
+    @Column(name = "timezone", length = 64)
+    private String timezone;
 
     @Column(name = "attendance_date", nullable = false)
     private LocalDate attendanceDate;
