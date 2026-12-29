@@ -1,6 +1,7 @@
 package com.hrm.saas.domain.attendance.entity;
 
 import com.hrm.saas.common.entity.BaseEntity;
+import com.hrm.saas.domain.organization.entity.Branch;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import jakarta.persistence.*;
 import lombok.*;
@@ -28,6 +29,10 @@ public class Shift extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "tenant_id", nullable = false)
     private Tenant tenant;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "branch_id")
+    private Branch branch;
 
     @Column(nullable = false, length = 50)
     private String code;

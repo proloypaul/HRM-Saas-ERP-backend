@@ -11,6 +11,7 @@ import com.hrm.saas.domain.attendance.entity.ShiftAssignment;
 import com.hrm.saas.domain.attendance.entity.WorkSchedule;
 import com.hrm.saas.domain.attendance.entity.WorkScheduleDay;
 import com.hrm.saas.domain.employee.entity.Employee;
+import com.hrm.saas.domain.organization.entity.Branch;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import org.springframework.stereotype.Component;
 
@@ -20,9 +21,10 @@ import java.util.UUID;
 @Component
 public class ShiftScheduleMapper {
 
-    public Shift toEntity(ShiftRequest request, Tenant tenant, String normalizedCode, boolean overnight) {
+    public Shift toEntity(ShiftRequest request, Tenant tenant, Branch branch, String normalizedCode, boolean overnight) {
         return Shift.builder()
                 .tenant(tenant)
+                .branch(branch)
                 .code(normalizedCode)
                 .name(request.getName().trim())
                 .description(request.getDescription())
@@ -41,6 +43,8 @@ public class ShiftScheduleMapper {
     public ShiftResponse toResponse(Shift s) {
         return ShiftResponse.builder()
                 .id(s.getId())
+                .branchId(s.getBranch() != null ? s.getBranch().getId() : null)
+                .branchName(s.getBranch() != null ? s.getBranch().getName() : null)
                 .code(s.getCode())
                 .name(s.getName())
                 .description(s.getDescription())
@@ -56,9 +60,10 @@ public class ShiftScheduleMapper {
                 .build();
     }
 
-    public WorkSchedule toEntity(WorkScheduleRequest request, Tenant tenant, String normalizedCode) {
+    public WorkSchedule toEntity(WorkScheduleRequest request, Tenant tenant, Branch branch, String normalizedCode) {
         return WorkSchedule.builder()
                 .tenant(tenant)
+                .branch(branch)
                 .code(normalizedCode)
                 .name(request.getName().trim())
                 .description(request.getDescription())
@@ -70,6 +75,8 @@ public class ShiftScheduleMapper {
     public WorkScheduleResponse toResponse(WorkSchedule ws, List<WorkScheduleDay> days) {
         return WorkScheduleResponse.builder()
                 .id(ws.getId())
+                .branchId(ws.getBranch() != null ? ws.getBranch().getId() : null)
+                .branchName(ws.getBranch() != null ? ws.getBranch().getName() : null)
                 .code(ws.getCode())
                 .name(ws.getName())
                 .description(ws.getDescription())

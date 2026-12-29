@@ -13,6 +13,8 @@ import java.util.UUID;
 @AllArgsConstructor
 public class WorkScheduleResponse {
     private UUID id;
+    private UUID branchId;
+    private String branchName;
     private String code;
     private String name;
     private String description;

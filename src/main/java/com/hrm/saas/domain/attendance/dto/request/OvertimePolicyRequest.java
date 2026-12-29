@@ -4,11 +4,15 @@ import com.hrm.saas.domain.attendance.enums.OvertimeCalculationType;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.UUID;
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class OvertimePolicyRequest {
+
+    private UUID branchId;
 
     @NotBlank(message = "Overtime policy name is required")
     private String name;

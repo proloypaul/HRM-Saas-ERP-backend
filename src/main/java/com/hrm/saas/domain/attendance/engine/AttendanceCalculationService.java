@@ -35,11 +35,18 @@ public class AttendanceCalculationService {
     public AttendanceCalculationResult calculateAndSnapshot(
             AttendanceRecord record, List<AttendanceSession> sessions, ZoneId tenantZone) {
         UUID tenantId = record.getTenant().getId();
-        AttendancePolicy attPolicy = attendancePolicyRepository
-                .findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId)
+        UUID branchId = record.getEmployee().getBranch() != null ? record.getEmployee().getBranch().getId() : null;
+
+        AttendancePolicy attPolicy = (branchId != null
+                ? attendancePolicyRepository.findByTenantIdAndBranchIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId, branchId)
+                : java.util.Optional.<AttendancePolicy>empty())
+                .or(() -> attendancePolicyRepository.findByTenantIdAndBranchIsNullAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId))
                 .orElse(null);
-        OvertimePolicy otPolicy = overtimePolicyRepository
-                .findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId)
+
+        OvertimePolicy otPolicy = (branchId != null
+                ? overtimePolicyRepository.findByTenantIdAndBranchIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId, branchId)
+                : java.util.Optional.<OvertimePolicy>empty())
+                .or(() -> overtimePolicyRepository.findByTenantIdAndBranchIsNullAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(tenantId))
                 .orElse(null);
         return calculateAndSnapshot(record, sessions, tenantZone, attPolicy, otPolicy, false, false);
     }

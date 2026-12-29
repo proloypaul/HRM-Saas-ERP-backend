@@ -11,6 +11,8 @@ import java.util.UUID;
 @AllArgsConstructor
 public class OvertimePolicyResponse {
     private UUID id;
+    private UUID branchId;
+    private String branchName;
     private String name;
     private OvertimeCalculationType calculationType;
     private Integer dailyThresholdMinutes;

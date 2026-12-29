@@ -14,6 +14,13 @@ public final class AttendanceTimeUtils {
         return ZoneId.of(timezone);
     }
 
+    public static ZoneId resolveZone(String branchTimezone, String tenantTimezone) {
+        if (branchTimezone != null && !branchTimezone.isBlank()) {
+            return ZoneId.of(branchTimezone);
+        }
+        return resolveZone(tenantTimezone);
+    }
+
     public static LocalDate getLocalDate(Instant instant, ZoneId tenantZone) {
         return instant.atZone(tenantZone).toLocalDate();
     }

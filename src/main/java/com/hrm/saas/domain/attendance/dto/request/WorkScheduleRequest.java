@@ -16,6 +16,8 @@ import java.util.UUID;
 @AllArgsConstructor
 public class WorkScheduleRequest {
 
+    private UUID branchId;
+
     @NotBlank(message = "Schedule code is required")
     private String code;
 

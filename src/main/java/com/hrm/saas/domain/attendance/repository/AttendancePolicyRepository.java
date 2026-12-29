@@ -16,4 +16,8 @@ public interface AttendancePolicyRepository extends JpaRepository<AttendancePoli
     Optional<AttendancePolicy> findByIdAndTenantIdAndIsDeletedFalse(UUID id, UUID tenantId);
 
     Optional<AttendancePolicy> findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId);
+
+    Optional<AttendancePolicy> findByTenantIdAndBranchIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId, UUID branchId);
+
+    Optional<AttendancePolicy> findByTenantIdAndBranchIsNullAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId);
 }

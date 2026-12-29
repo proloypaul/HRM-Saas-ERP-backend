@@ -120,7 +120,11 @@ public class HolidayPolicyServiceImpl implements HolidayPolicyService {
     @Transactional
     public AttendancePolicyResponse createAttendancePolicy(UUID tenantId, AttendancePolicyRequest request) {
         Tenant tenant = getTenantOrThrow(tenantId);
-        return mapper.toResponse(attendancePolicyRepository.save(mapper.toEntity(request, tenant)));
+        Branch branch = request.getBranchId() != null
+                ? branchRepository.findByIdAndTenantIdAndIsDeletedFalse(request.getBranchId(), tenantId)
+                        .orElseThrow(() -> new AppException("Branch not found", HttpStatus.NOT_FOUND))
+                : null;
+        return mapper.toResponse(attendancePolicyRepository.save(mapper.toEntity(request, tenant, branch)));
     }
 
     @Override
@@ -158,7 +162,11 @@ public class HolidayPolicyServiceImpl implements HolidayPolicyService {
     @Transactional
     public OvertimePolicyResponse createOvertimePolicy(UUID tenantId, OvertimePolicyRequest request) {
         Tenant tenant = getTenantOrThrow(tenantId);
-        return mapper.toResponse(overtimePolicyRepository.save(mapper.toEntity(request, tenant)));
+        Branch branch = request.getBranchId() != null
+                ? branchRepository.findByIdAndTenantIdAndIsDeletedFalse(request.getBranchId(), tenantId)
+                        .orElseThrow(() -> new AppException("Branch not found", HttpStatus.NOT_FOUND))
+                : null;
+        return mapper.toResponse(overtimePolicyRepository.save(mapper.toEntity(request, tenant, branch)));
     }
 
     @Override

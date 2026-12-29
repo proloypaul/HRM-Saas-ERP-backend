@@ -68,9 +68,10 @@ public class HolidayPolicyMapper {
                 .build();
     }
 
-    public AttendancePolicy toEntity(AttendancePolicyRequest req, Tenant tenant) {
+    public AttendancePolicy toEntity(AttendancePolicyRequest req, Tenant tenant, Branch branch) {
         return AttendancePolicy.builder()
                 .tenant(tenant)
+                .branch(branch)
                 .name(req.getName().trim())
                 .isDefault(req.getIsDefault())
                 .allowMultipleCheckIns(req.getAllowMultipleCheckIns())
@@ -89,6 +90,8 @@ public class HolidayPolicyMapper {
     public AttendancePolicyResponse toResponse(AttendancePolicy ap) {
         return AttendancePolicyResponse.builder()
                 .id(ap.getId())
+                .branchId(ap.getBranch() != null ? ap.getBranch().getId() : null)
+                .branchName(ap.getBranch() != null ? ap.getBranch().getName() : null)
                 .name(ap.getName())
                 .isDefault(ap.getIsDefault())
                 .allowMultipleCheckIns(ap.getAllowMultipleCheckIns())
@@ -104,9 +107,10 @@ public class HolidayPolicyMapper {
                 .build();
     }
 
-    public OvertimePolicy toEntity(OvertimePolicyRequest req, Tenant tenant) {
+    public OvertimePolicy toEntity(OvertimePolicyRequest req, Tenant tenant, Branch branch) {
         return OvertimePolicy.builder()
                 .tenant(tenant)
+                .branch(branch)
                 .name(req.getName().trim())
                 .calculationType(req.getCalculationType())
                 .dailyThresholdMinutes(req.getDailyThresholdMinutes())
@@ -124,6 +128,8 @@ public class HolidayPolicyMapper {
     public OvertimePolicyResponse toResponse(OvertimePolicy op) {
         return OvertimePolicyResponse.builder()
                 .id(op.getId())
+                .branchId(op.getBranch() != null ? op.getBranch().getId() : null)
+                .branchName(op.getBranch() != null ? op.getBranch().getName() : null)
                 .name(op.getName())
                 .calculationType(op.getCalculationType())
                 .dailyThresholdMinutes(op.getDailyThresholdMinutes())

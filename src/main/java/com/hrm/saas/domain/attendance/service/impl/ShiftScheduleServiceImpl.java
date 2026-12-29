@@ -14,6 +14,8 @@ import com.hrm.saas.domain.attendance.service.ShiftScheduleService;
 import com.hrm.saas.domain.attendance.specification.ShiftSpecification;
 import com.hrm.saas.domain.employee.entity.Employee;
 import com.hrm.saas.domain.employee.repository.EmployeeRepository;
+import com.hrm.saas.domain.organization.entity.Branch;
+import com.hrm.saas.domain.organization.repository.BranchRepository;
 import com.hrm.saas.domain.tenant.entity.Tenant;
 import com.hrm.saas.domain.tenant.repository.TenantRepository;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +42,7 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
     private final WorkScheduleDayRepository workScheduleDayRepository;
     private final ShiftAssignmentRepository shiftAssignmentRepository;
     private final EmployeeRepository employeeRepository;
+    private final BranchRepository branchRepository;
     private final TenantRepository tenantRepository;
     private final ShiftScheduleMapper mapper;
 
@@ -60,7 +63,8 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
         }
 
         boolean overnight = !request.getEndTime().isAfter(request.getStartTime());
-        Shift shift = mapper.toEntity(request, tenant, code, overnight);
+        Branch branch = resolveBranch(tenantId, request.getBranchId());
+        Shift shift = mapper.toEntity(request, tenant, branch, code, overnight);
 
         Shift saved = shiftRepository.save(shift);
         saveShiftVersion(tenant, saved, 1);
@@ -153,7 +157,7 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
             throw new AppException("Work schedule code already exists: " + code, HttpStatus.CONFLICT);
         }
 
-        WorkSchedule schedule = mapper.toEntity(request, tenant, code);
+        WorkSchedule schedule = mapper.toEntity(request, tenant, resolveBranch(tenantId, request.getBranchId()), code);
         WorkSchedule saved = workScheduleRepository.save(schedule);
         List<WorkScheduleDay> days = saveScheduleDays(tenant, saved, request.getDays());
         return mapper.toResponse(saved, days);
@@ -291,5 +295,13 @@ public class ShiftScheduleServiceImpl implements ShiftScheduleService {
     private Tenant getTenantOrThrow(UUID tenantId) {
         return tenantRepository.findById(tenantId)
                 .orElseThrow(() -> new AppException("Tenant not found", HttpStatus.NOT_FOUND));
+    }
+
+    private Branch resolveBranch(UUID tenantId, UUID branchId) {
+        if (branchId == null) {
+            return null;
+        }
+        return branchRepository.findByIdAndTenantIdAndIsDeletedFalse(branchId, tenantId)
+                .orElseThrow(() -> new AppException("Branch not found", HttpStatus.NOT_FOUND));
     }
 }

@@ -16,4 +16,8 @@ public interface OvertimePolicyRepository extends JpaRepository<OvertimePolicy, 
     Optional<OvertimePolicy> findByIdAndTenantIdAndIsDeletedFalse(UUID id, UUID tenantId);
 
     Optional<OvertimePolicy> findByTenantIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId);
+
+    Optional<OvertimePolicy> findByTenantIdAndBranchIdAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId, UUID branchId);
+
+    Optional<OvertimePolicy> findByTenantIdAndBranchIsNullAndIsDefaultTrueAndIsActiveTrueAndIsDeletedFalse(UUID tenantId);
 }

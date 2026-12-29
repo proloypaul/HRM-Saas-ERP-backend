@@ -6,12 +6,15 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.time.LocalTime;
+import java.util.UUID;
 
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class ShiftRequest {
+
+    private UUID branchId;
 
     @NotBlank(message = "Shift code is required")
     private String code;

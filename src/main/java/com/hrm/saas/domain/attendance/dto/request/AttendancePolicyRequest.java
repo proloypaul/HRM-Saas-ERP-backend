@@ -3,11 +3,15 @@ package com.hrm.saas.domain.attendance.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
+import java.util.UUID;
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class AttendancePolicyRequest {
+
+    private UUID branchId;
 
     @NotBlank(message = "Policy name is required")
     private String name;
